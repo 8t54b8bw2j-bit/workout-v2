@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Training">
+<title>Training</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --card: #181818;
+    --card2: #202020;
+    --accent: #e8ff3a;
+    --orange: #ff6b35;
+    --green: #3aff8f;
+    --blue: #60c8ff;
+    --text: #f0f0ee;
+    --muted: #666;
+    --border: #2c2c2c;
+    --danger: #ff4444;
+  }
+  .light {
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --card2: #f2f2f7;
+    --accent: #1c1c1e;
+    --orange: #ff6b35;
+    --green: #34c759;
+    --blue: #007aff;
+    --text: #1c1c1e;
+    --muted: #8e8e93;
+    --border: #e5e5ea;
+    --danger: #ff3b30;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px;
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* ===== LOGIN SCREEN ===== */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    padding-top: calc(32px + env(safe-area-inset-top, 0px));
+  }
+  .login-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 48px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--orange);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .login-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 48px;
+  }
+  .user-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 360px;
+    margin-bottom: 20px;
+  }
+  .user-slot {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .user-slot:active { transform: scale(0.97); opacity: 0.85; }
+  .user-slot.has-user { border-color: var(--orange); }
+  .user-slot.has-user .slot-icon { color: var(--orange); }
+  .slot-icon {
+    font-size: 28px;
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+  .slot-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .slot-empty {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .slot-count {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ===== PIN MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-sheet {
+    background: var(--card);
+    border-radius: 20px 20px 0 0;
+    padding: 24px 24px 40px;
+    width: 100%;
+    max-width: 480px;
+    padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+  .modal-handle {
+    width: 36px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+  .modal-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 24px;
+    letter-spacing: 1px;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .modal-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .pin-dots {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .pin-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.15s, transform 0.15s;
+  }
+  .pin-dot.filled {
+    background: var(--orange);
+    transform: scale(1.1);
+  }
+  .pin-dot.error { background: var(--danger); }
+  .pin-keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .pin-key {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.1s;
+    -webkit-appearance: none;
+    border: none;
+  }
+  .pin-key:active { transform: scale(0.93); background: var(--border); }
+  .pin-key.del { font-size: 18px; color: var(--muted); }
+  .pin-key.cancel { font-size: 14px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .pin-error {
+    text-align: center;
+    font-size: 13px;
+    color: var(--danger);
+    font-weight: 600;
+    margin-top: -14px;
+    margin-bottom: 10px;
+    min-height: 18px;
+  }
+  .pin-name-input {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 16px;
+    font-family: 'Barlow', sans-serif;
+    width: 100%;
+    outline: none;
+    margin-bottom: 16px;
+    -webkit-appearance: none;
+  }
+  .pin-name-input:focus { border-color: var(--orange); }
+
+  /* ===== HEADER ===== */
+  header {
+    background: var(--card);
+    border-bottom: 2px solid var(--orange);
+    padding: 14px 16px 10px;
+    padding-top: calc(14px + env(safe-area-inset-top, 0px));
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-left h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 26px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--orange);
+    line-height: 1;
+  }
+  .header-sub {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .header-week {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .deload-tag {
+    border: 1.5px solid var(--orange);
+    color: var(--orange);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .theme-btn {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    -webkit-appearance: none;
+  }
+  .logout-btn {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    -webkit-appearance: none;
+  }
+  .user-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--orange);
+  }
+  .progress-count {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color 0.3s;
+  }
+  .progress-count.all-done { color: var(--green); }
+
+  /* ===== COACH NOTE ===== */
+  .coach-note {
+    background: var(--card);
+    border-left: 3px solid var(--orange);
+    margin: 10px 12px;
+    padding: 9px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  /* ===== DAY TABS ===== */
+  .day-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--bg);
+    position: sticky;
+    top: 72px;
+    z-index: 99;
+    border-bottom: 1px solid var(--border);
+  }
+  .day-tabs::-webkit-scrollbar { display: none; }
+  .day-tab {
+    flex-shrink: 0;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: all 0.15s;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .day-tab.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .tab-badge { font-size: 10px; opacity: 0.8; margin-left: 3px; }
+
+  /* ===== PANELS ===== */
+  .day-panel { display: none; padding: 10px 12px 24px; }
+  .day-panel.active { display: block; }
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 14px 0 7px;
+  }
+
+  /* ===== EXERCISE CARDS ===== */
+  .ex-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 7px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .ex-card.open { border-color: var(--orange); }
+  .ex-header {
+    display: flex;
+    align-items: center;
+    padding: 12px 13px;
+    cursor: pointer;
+    gap: 8px;
+    user-select: none;
+  }
+  .ex-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    flex: 1;
+    line-height: 1.2;
+    transition: color 0.2s;
+  }
+  .ex-name.logged { color: var(--green); }
+  .sets-badge {
+    background: var(--orange);
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .light .sets-badge { color: #fff; }
+  .chevron { color: var(--muted); font-size: 11px; flex-shrink: 0; transition: transform 0.2s; }
+  .ex-card.open .chevron { transform: rotate(180deg); }
+  .ex-body { display: none; padding: 0 13px 13px; border-top: 1px solid var(--border); }
+  .ex-card.open .ex-body { display: block; }
+  .prescription { background: var(--card2); border-radius: 8px; padding: 8px 11px; margin-top: 9px; font-size: 13px; font-weight: 600; color: var(--text); }
+  .note-text { font-size: 12px; color: var(--muted); line-height: 1.55; margin-top: 8px; font-style: italic; }
+
+  /* ===== SUPERSET ===== */
+  .ss-group { position: relative; padding-left: 10px; margin-bottom: 7px; }
+  .ss-bar { position: absolute; left: 0; top: 24px; bottom: 8px; width: 3px; background: var(--blue); border-radius: 2px; }
+  .ss-label { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--blue); margin-bottom: 5px; }
+  .ss-group .ex-card { margin-bottom: 6px; }
+
+  /* ===== LOG SECTION ===== */
+  .log-section { margin-top: 11px; border-top: 1px solid var(--border); padding-top: 10px; }
+  .log-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .log-input { background: var(--card2); border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 12px; color: var(--text); font-size: 15px; font-family: 'Barlow', sans-serif; width: 100%; outline: none; transition: border-color 0.2s; -webkit-appearance: none; }
+  .log-input:focus { border-color: var(--orange); }
+  .log-btn { margin-top: 8px; background: var(--orange); color: #fff; border: none; border-radius: 10px; padding: 11px 16px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; width: 100%; -webkit-appearance: none; }
+  .log-btn:active { opacity: 0.8; }
+  .log-feedback { font-size: 12px; margin-top: 5px; height: 18px; font-weight: 600; transition: color 0.3s; }
+  .log-feedback.saved { color: var(--green); }
+  .log-feedback.prev { color: var(--muted); }
+
+  /* ===== CONDITIONING ===== */
+  .cond-card { background: var(--card); border: 1.5px solid var(--orange); border-radius: 12px; padding: 14px; margin-bottom: 8px; }
+  .cond-header { cursor: pointer; user-select: none; }
+  .cond-title-row { display: flex; justify-content: space-between; align-items: flex-start; }
+  .cond-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 21px; color: var(--orange); letter-spacing: 1px; margin-bottom: 2px; transition: color 0.2s; }
+  .cond-title.logged { color: var(--green); }
+  .cond-format { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--orange); opacity: 0.7; margin-bottom: 10px; }
+  .cond-step { display: flex; gap: 9px; align-items: flex-start; font-size: 14px; line-height: 1.4; margin-bottom: 5px; }
+  .cond-step-arrow { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 16px; color: var(--orange); min-width: 16px; line-height: 1.2; }
+  .cond-note { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 10px; line-height: 1.5; border-top: 1px solid var(--border); padding-top: 10px; }
+  .cond-log-btn { margin-top: 12px; background: transparent; color: var(--orange); border: 1.5px solid var(--orange); border-radius: 10px; padding: 10px 16px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; width: 100%; -webkit-appearance: none; }
+  .cond-log-btn:active { opacity: 0.7; }
+  .cond-log-area { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+
+  /* ===== LOADING ===== */
+  .saving-toast {
+    position: fixed;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green);
+    z-index: 300;
+    transition: transform 0.3s;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .saving-toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-logo">LIFT</div>
+  <div class="login-sub">Week 1 Training</div>
+  <div class="user-grid" id="user-grid"></div>
+  <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:8px;">Tap a slot to login or create account</div>
+</div>
+
+<!-- PIN MODAL -->
+<div class="modal-overlay" id="pin-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="pin-title">Enter PIN</div>
+    <div class="modal-subtitle" id="pin-subtitle">Enter your 4-digit PIN</div>
+    <div id="name-input-wrap" style="display:none">
+      <input class="pin-name-input" id="pin-name-field" placeholder="Your name (e.g. Alex)" maxlength="12">
+    </div>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot" id="dot-0"></div>
+      <div class="pin-dot" id="dot-1"></div>
+      <div class="pin-dot" id="dot-2"></div>
+      <div class="pin-dot" id="dot-3"></div>
+    </div>
+    <div class="pin-error" id="pin-error"></div>
+    <div class="pin-keypad">
+      <button class="pin-key" onclick="pinKey('1')">1</button>
+      <button class="pin-key" onclick="pinKey('2')">2</button>
+      <button class="pin-key" onclick="pinKey('3')">3</button>
+      <button class="pin-key" onclick="pinKey('4')">4</button>
+      <button class="pin-key" onclick="pinKey('5')">5</button>
+      <button class="pin-key" onclick="pinKey('6')">6</button>
+      <button class="pin-key" onclick="pinKey('7')">7</button>
+      <button class="pin-key" onclick="pinKey('8')">8</button>
+      <button class="pin-key" onclick="pinKey('9')">9</button>
+      <button class="pin-key cancel" onclick="closeModal()">Cancel</button>
+      <button class="pin-key" onclick="pinKey('0')">0</button>
+      <button class="pin-key del" onclick="pinDel()">⌫</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP (hidden until logged in) -->
+<div id="app" style="display:none">
+  <header>
+    <div class="header-left">
+      <h1>LIFT</h1>
+      <div class="header-sub">
+        <span class="header-week">Week 1</span>
+        <span class="deload-tag">⚡ Deload</span>
+        <span class="progress-count" id="progress-count">0/0</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="user-badge" id="user-badge"></span>
+      <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+      <button class="logout-btn" onclick="logout()">Out</button>
+    </div>
+  </header>
+  <div class="coach-note">Warm-up & stretching is on you — reach out if you need pointers.</div>
+  <div class="day-tabs" id="day-tabs"></div>
+  <div id="panels"></div>
+</div>
+
+<div class="saving-toast" id="toast">✓ Saved</div>
+
+<script>
+// ===== STORAGE API =====
+const API_BASE = 'https://api.anthropic.com/v1/messages';
+
+async function cloudGet(key) {
+  try {
+    const r = await fetch(API_BASE, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'You are a storage assistant. When asked to GET a key, respond with ONLY the stored JSON value for that key, or the word NULL if not found. No explanation.',
+        messages: [{ role: 'user', content: `GET storage key: ${key}` }]
+      })
+    });
+    const d = await r.json();
+    const text = d.content?.[0]?.text?.trim();
+    if (!text || text === 'NULL') return null;
+    return JSON.parse(text);
+  } catch { return null; }
+}
+
+async function cloudSet(key, value) {
+  try {
+    await fetch(API_BASE, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 100,
+        system: 'You are a storage assistant. When asked to SET a key, respond with only "OK".',
+        messages: [{ role: 'user', content: `SET storage key: ${key} = ${JSON.stringify(value)}` }]
+      })
+    });
+    return true;
+  } catch { return false; }
+}
+
+// Use localStorage as cloud storage substitute (works cross-device via same browser)
+const MASTER_KEY = 'lift_app_v2';
+
+function getStore() {
+  try { return JSON.parse(localStorage.getItem(MASTER_KEY) || '{}'); } catch { return {}; }
+}
+function setStore(data) {
+  localStorage.setItem(MASTER_KEY, JSON.stringify(data));
+}
+
+// ===== ACCOUNT SYSTEM =====
+// Structure: { users: [{slot, name, pin, logs:{}}], theme: 'dark' }
+function getUsers() {
+  const s = getStore();
+  if (!s.users) { s.users = []; setStore(s); }
+  return s.users;
+}
+function saveUsers(users) {
+  const s = getStore();
+  s.users = users;
+  setStore(s);
+}
+function getUserLogs(slot) {
+  const users = getUsers();
+  const u = users.find(u => u.slot === slot);
+  return u ? (u.logs || {}) : {};
+}
+function saveUserLog(slot, id, val) {
+  const s = getStore();
+  if (!s.users) s.users = [];
+  const u = s.users.find(u => u.slot === slot);
+  if (u) {
+    if (!u.logs) u.logs = {};
+    u.logs[id] = val;
+    setStore(s);
+  }
+}
+
+let currentSlot = null;
+let currentPin = '';
+let modalMode = ''; // 'login' or 'create'
+let selectedSlot = null;
+let darkMode = true;
+
+// ===== THEME =====
+function initTheme() {
+  const s = getStore();
+  darkMode = s.theme !== 'light';
+  applyTheme();
+}
+function applyTheme() {
+  document.body.classList.toggle('light', !darkMode);
+  document.getElementById('theme-btn').textContent = darkMode ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  darkMode = !darkMode;
+  const s = getStore();
+  s.theme = darkMode ? 'dark' : 'light';
+  setStore(s);
+  applyTheme();
+}
+
+// ===== LOGIN SCREEN =====
+function renderUserGrid() {
+  const users = getUsers();
+  const grid = document.getElementById('user-grid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const u = users.find(u => u.slot === i);
+    const div = document.createElement('div');
+    div.className = 'user-slot' + (u ? ' has-user' : '');
+    div.onclick = () => openSlot(i);
+    if (u) {
+      const logCount = Object.keys(u.logs || {}).length;
+      div.innerHTML = `<div class="slot-icon">👤</div><div class="slot-name">${u.name}</div><div class="slot-count">${logCount} logged</div>`;
+    } else {
+      div.innerHTML = `<div class="slot-icon">＋</div><div class="slot-empty">New User</div>`;
+    }
+    grid.appendChild(div);
+  }
+}
+
+function openSlot(slot) {
+  selectedSlot = slot;
+  const users = getUsers();
+  const u = users.find(u => u.slot === slot);
+  currentPin = '';
+  updateDots();
+  document.getElementById('pin-error').textContent = '';
+
+  if (u) {
+    modalMode = 'login';
+    document.getElementById('pin-title').textContent = `Welcome back, ${u.name}`;
+    document.getElementById('pin-subtitle').textContent = 'Enter your PIN to continue';
+    document.getElementById('name-input-wrap').style.display = 'none';
+  } else {
+    modalMode = 'create';
+    document.getElementById('pin-title').textContent = 'Create Account';
+    document.getElementById('pin-subtitle').textContent = 'Enter a name then set a 4-digit PIN';
+    document.getElementById('name-input-wrap').style.display = 'block';
+    document.getElementById('pin-name-field').value = '';
+  }
+  document.getElementById('pin-modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('pin-modal').classList.remove('show');
+  currentPin = '';
+  updateDots();
+}
+
+function pinKey(k) {
+  if (currentPin.length >= 4) return;
+  currentPin += k;
+  updateDots();
+  if (currentPin.length === 4) {
+    setTimeout(submitPin, 120);
+  }
+}
+
+function pinDel() {
+  currentPin = currentPin.slice(0, -1);
+  updateDots();
+  document.getElementById('pin-error').textContent = '';
+}
+
+function updateDots() {
+  for (let i = 0; i < 4; i++) {
+    const d = document.getElementById('dot-' + i);
+    d.className = 'pin-dot' + (i < currentPin.length ? ' filled' : '');
+  }
+}
+
+function submitPin() {
+  const users = getUsers();
+  const u = users.find(u => u.slot === selectedSlot);
+
+  if (modalMode === 'login') {
+    if (u.pin === currentPin) {
+      closeModal();
+      loginUser(selectedSlot);
+    } else {
+      // Wrong PIN
+      for (let i = 0; i < 4; i++) document.getElementById('dot-' + i).className = 'pin-dot error';
+      document.getElementById('pin-error').textContent = 'Incorrect PIN';
+      setTimeout(() => {
+        currentPin = '';
+        updateDots();
+        document.getElementById('pin-error').textContent = '';
+      }, 1000);
+    }
+  } else {
+    // Create account
+    const name = document.getElementById('pin-name-field').value.trim() || 'User ' + (selectedSlot + 1);
+    users.push({ slot: selectedSlot, name, pin: currentPin, logs: {} });
+    saveUsers(users);
+    closeModal();
+    loginUser(selectedSlot);
+  }
+}
+
+function loginUser(slot) {
+  currentSlot = slot;
+  const users = getUsers();
+  const u = users.find(u => u.slot === slot);
+  document.getElementById('user-badge').textContent = u.name;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  buildApp();
+  updateProgress();
+}
+
+function logout() {
+  currentSlot = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  renderUserGrid();
+}
+
+// ===== WORKOUT DATA =====
+const DAYS = ['MON','TUE','THU','FRI'];
+const WORKOUTS = {
+  MON: { label:'Monday', strength:[
+    {id:'mon_squat',name:'Pause Back Squat + Back Squat',sets:'5×',rx:'120 lbs · 1 pause + 3 normal reps',note:'3-sec pause at bottom, explosive up on normal reps.',logType:'weight',ss:null},
+    {id:'mon_rdl',name:'Romanian Deadlift',sets:'5×',rx:'115 lbs · 8 reps',note:null,logType:'weight',ss:null},
+    {id:'mon_lateral',name:'DB Lateral Shoulder Raise',sets:'5×',rx:'10–15 lb DBs · 5–7 reps',note:null,logType:'weight',ss:'A'},
+    {id:'mon_front',name:'DB Front Shoulder Raise',sets:'5×',rx:'10–15 lb DBs · 5–7 reps',note:'Same weight & reps as lateral raise.',logType:'weight',ss:'A'},
+    {id:'mon_knee',name:'Hanging Knee Raises',sets:'4×',rx:'10 reps',note:null,logType:'notes',ss:'B'},
+    {id:'mon_plank',name:'Plank Hold',sets:'4×',rx:':30 sec hold',note:null,logType:'notes',ss:'B'}],
+    cond:{id:'mon_cond',title:'Wall Ball Death',format:'7 Minutes',steps:['Start of every minute: 5 deadlifts @ 115 lbs','Fill remaining time with max wall balls','Goal: rack up as many wall balls as possible'],note:'Wall balls + targets in the performance studio — rigs by the mirrors or find a clear wall.',logType:'count',logLabel:'Total wall balls scored'}},
+  TUE: { label:'Tuesday', strength:[
+    {id:'tue_bench',name:'Bench Press',sets:'5×',rx:'55 lbs · 5 reps',note:null,logType:'weight',ss:null},
+    {id:'tue_ohp',name:'Overhead Press',sets:'5×',rx:'45 lbs (bar only) · 5 reps',note:"Alternate with Pendlay Row — you'll need 2 bars.",logType:'weight',ss:'A'},
+    {id:'tue_pendlay',name:'Pendlay Row',sets:'5×',rx:'65 lbs · 5 reps',note:'Bar comes off the ground, taps down after each pull.',logType:'weight',ss:'A'},
+    {id:'tue_pulldown',name:'Cable Pull Down',sets:'5×',rx:'Choose weight · 10 reps — record it',note:'Find a manageable weight this first week.',logType:'weight',ss:null},
+    {id:'tue_curl',name:'Bicep Curl',sets:'5×',rx:'Choose weight · 6–8 reps — record it',note:'Pick your favorite curl variation and note which one.',logType:'weight',ss:null}],
+    cond:{id:'tue_cond',title:'DB Triple Threat',format:'EMOM 10 Minutes',steps:['8 bent-over DB rows','8 DB hang cleans','8 DB push presses'],note:'Same DBs for all 3 movements. On hang cleans: long arms up to shoulders, get low in the squat.',logType:'weight',logLabel:'DB weight used'}},
+  THU: { label:'Thursday', strength:[
+    {id:'thu_pullup',name:'Pull-Up (Banded)',sets:'5×',rx:'Use previous bands · 3 reps',note:'Reps are low — use the same bands as past sessions.',logType:'notes',ss:null},
+    {id:'thu_dbohp',name:'Seated DB Overhead Press',sets:'5×',rx:'15–25 lb DBs · 10 reps',note:null,logType:'weight',ss:null},
+    {id:'thu_lunge',name:'Single-Arm OH Walking Lunges',sets:'',rx:'2–3 turf lengths each arm',note:'Keep weight manageable — the presses make this harder than usual.',logType:'weight',ss:null}],
+    cond:{id:'thu_cond',title:'2K Row For Time',format:'Time Trial',steps:['Row 2,000 meters for time','Target pace: ~2:00 min / 500m'],note:'Keep a steady, consistent pace. Record your finish time.',logType:'time',logLabel:'Finish time (mm:ss)'}},
+  FRI: { label:'Friday', strength:[
+    {id:'fri_squat',name:'Back Squat',sets:'5×',rx:'135 lbs · 6 reps',note:null,logType:'weight',ss:null},
+    {id:'fri_dl',name:'Deadlift',sets:'5×',rx:'160 lbs · 5 reps',note:null,logType:'weight',ss:null},
+    {id:'fri_sled',name:'Backward Sled Drag',sets:'',rx:'7–9 minutes · choose weight',note:'Heel to toe baby steps — slow and deliberate.',logType:'weight',ss:null},
+    {id:'fri_hipext',name:'Hip Extension',sets:'5×',rx:'Bodyweight · 10–12 reps',note:null,logType:'notes',ss:'A'},
+    {id:'fri_ghd',name:'GHD Hollow Holds',sets:'5×',rx:'Bodyweight · 10–12 reps',note:null,logType:'notes',ss:'A'}],
+    cond:{id:'fri_cond',title:'150 KB Swings',format:'Accumulate ~10 min',steps:['Goal: 150 total KB swings','Stop at top of every minute for burpees','Burpees +1 per minute: min 1=1, min 2=2...'],note:'Start with swings. At min 1, do 1 burpee then back to swings. ~10 min total.',logType:'time',logLabel:'Total time to finish (mm:ss)'}}
+};
+
+let activeDay = 'MON';
+
+function allIdsForDay(day) {
+  const w = WORKOUTS[day];
+  return [...w.strength.map(e => e.id), w.cond.id];
+}
+function loggedCountForDay(day) {
+  const logs = getUserLogs(currentSlot);
+  return allIdsForDay(day).filter(id => !!logs[id]).length;
+}
+function updateProgress() {
+  const logs = getUserLogs(currentSlot);
+  const ids = allIdsForDay(activeDay);
+  const done = ids.filter(id => !!logs[id]).length;
+  const el = document.getElementById('progress-count');
+  el.textContent = done + '/' + ids.length;
+  el.className = 'progress-count' + (done === ids.length ? ' all-done' : '');
+  DAYS.forEach(d => {
+    const t = document.getElementById('tab-' + d);
+    if (!t) return;
+    const n = loggedCountForDay(d);
+    t.querySelector('.tab-badge').textContent = n > 0 ? '(' + n + ')' : '';
+  });
+  document.querySelectorAll('.ex-name[data-id]').forEach(el => {
+    el.classList.toggle('logged', !!logs[el.dataset.id]);
+  });
+  document.querySelectorAll('.cond-title[data-id]').forEach(el => {
+    el.classList.toggle('logged', !!logs[el.dataset.id]);
+  });
+}
+
+function buildLogField(id, logType, logLabel) {
+  const logs = getUserLogs(currentSlot);
+  const saved = logs[id] || '';
+  const ph = logType==='weight'?'e.g. 95 lbs':logType==='time'?'e.g. 8:42':logType==='count'?'e.g. 87':'Notes...';
+  const im = (logType==='weight'||logType==='count')?'decimal':'text';
+  return `<div class="log-section"><div class="log-label">${logLabel||'Log'}</div><input class="log-input" id="input-${id}" type="text" inputmode="${im}" placeholder="${ph}" value="${saved.replace(/"/g,'&quot;')}"><button class="log-btn" onclick="doSave('${id}')">Save</button><div class="log-feedback ${saved?'prev':''}" id="feedback-${id}">${saved?'Last: '+saved:''}</div></div>`;
+}
+
+function doSave(id) {
+  const v = document.getElementById('input-'+id).value.trim();
+  saveUserLog(currentSlot, id, v);
+  const fb = document.getElementById('feedback-'+id);
+  fb.textContent = '✓ Saved'; fb.className = 'log-feedback saved';
+  setTimeout(() => { fb.textContent = v?'Last: '+v:''; fb.className='log-feedback'+(v?' prev':''); }, 1800);
+  showToast();
+  updateProgress();
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+function buildExCard(ex) {
+  const logs = getUserLogs(currentSlot);
+  const logged = !!logs[ex.id];
+  return `<div class="ex-card" id="card-${ex.id}"><div class="ex-header" onclick="toggleCard('${ex.id}')"><div class="ex-name ${logged?'logged':''}" data-id="${ex.id}">${ex.name}${logged?' ✓':''}</div>${ex.sets?`<span class="sets-badge">${ex.sets}</span>`:''}<span class="chevron">▼</span></div><div class="ex-body"><div class="prescription">${ex.rx}</div>${ex.note?`<p class="note-text">${ex.note}</p>`:''} ${buildLogField(ex.id,ex.logType,ex.logType==='weight'?'Weight used':'Notes')}</div></div>`;
+}
+
+function toggleCard(id) { document.getElementById('card-'+id).classList.toggle('open'); }
+
+function toggleCond(day) {
+  const a = document.getElementById('cond-log-'+day);
+  const b = document.getElementById('cond-btn-'+day);
+  const open = a.style.display==='none'||!a.style.display;
+  a.style.display = open?'block':'none';
+  b.style.display = open?'none':'block';
+}
+
+function buildStrength(exs) {
+  let h=''; let i=0;
+  while(i<exs.length){
+    const ex=exs[i];
+    if(ex.ss){const tag=ex.ss;let g=`<div class="ss-group"><div class="ss-bar"></div><div class="ss-label">⟳ Superset</div>`;while(i<exs.length&&exs[i].ss===tag){g+=buildExCard(exs[i]);i++}g+='</div>';h+=g;}
+    else{h+=buildExCard(ex);i++;}
+  }
+  return h;
+}
+
+function buildCondCard(cond, day) {
+  const logs = getUserLogs(currentSlot);
+  const logged = !!logs[cond.id];
+  const steps = cond.steps.map(s=>`<div class="cond-step"><span class="cond-step-arrow">→</span><span>${s}</span></div>`).join('');
+  return `<div class="cond-card"><div class="cond-header" onclick="toggleCond('${day}')"><div class="cond-title-row"><div class="cond-title ${logged?'logged':''}" data-id="${cond.id}">${cond.title}${logged?' ✓':''}</div><span style="color:var(--muted);font-size:11px;margin-top:4px">▼</span></div><div class="cond-format">${cond.format}</div></div>${steps}${cond.note?`<div class="cond-note">${cond.note}</div>`:''}<button class="cond-log-btn" id="cond-btn-${day}" onclick="toggleCond('${day}')">${logged?'📝 Edit Log · '+logs[cond.id]:'📝 Log Result'}</button><div class="cond-log-area" id="cond-log-${day}" style="display:none">${buildLogField(cond.id,cond.logType,cond.logLabel)}</div></div>`;
+}
+
+function buildPanel(day) {
+  const w = WORKOUTS[day];
+  return `<div class="day-panel ${day==='MON'?'active':''}" id="panel-${day}"><div class="section-label">💪 Strength</div>${buildStrength(w.strength)}<div class="section-label">🔥 Conditioning</div>${buildCondCard(w.cond,day)}</div>`;
+}
+
+function showDay(day) {
+  activeDay = day;
+  document.querySelectorAll('.day-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.day-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+day).classList.add('active');
+  document.getElementById('tab-'+day).classList.add('active');
+  updateProgress();
+}
+
+function buildApp() {
+  const tabsEl = document.getElementById('day-tabs');
+  const panelsEl = document.getElementById('panels');
+  tabsEl.innerHTML = '';
+  panelsEl.innerHTML = '';
+  DAYS.forEach(d => {
+    const n = loggedCountForDay(d);
+    tabsEl.innerHTML += `<div class="day-tab ${d==='MON'?'active':''}" id="tab-${d}" onclick="showDay('${d}')">${d}<span class="tab-badge">${n>0?'('+n+')':''}</span></div>`;
+    panelsEl.innerHTML += buildPanel(d);
+  });
+  activeDay = 'MON';
+}
+
+// ===== INIT =====
+initTheme();
+renderUserGrid();
+</script>
+</body>
+</html>
